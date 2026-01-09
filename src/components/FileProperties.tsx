@@ -83,7 +83,7 @@ const FileProperties: React.FC<FilePropertiesProps> = ({
     <Modal
       title={
         <div className="properties-header">
-          <span>{file.isDirectory ? <FolderOutlined /> : <FileOutlined />}
+          <span>{file.isDirectory ? <FolderOutlined /> : <FileOutlined />}</span>
           <span style={{ marginLeft: 8 }}>{file.name}</span>
         </div>
       }

@@ -10,8 +10,8 @@ import {
   FileExcelOutlined,
   FileWordOutlined,
   FilePptOutlined,
-  FileVideoOutlined,
-  FileAudioOutlined,
+  VideoCameraOutlined,
+  AudioOutlined,
   CodeOutlined,
   SettingOutlined,
 } from '@ant-design/icons'
@@ -50,11 +50,11 @@ const getFileIcon = (fileName: string, isDirectory: boolean) => {
     doc: <FileWordOutlined style={{ fontSize: 24, color: '#1890ff' }} />,
     pptx: <FilePptOutlined style={{ fontSize: 24, color: '#fa541c' }} />,
     ppt: <FilePptOutlined style={{ fontSize: 24, color: '#fa541c' }} />,
-    mp4: <FileVideoOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
-    avi: <FileVideoOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
-    mov: <FileVideoOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
-    mp3: <FileAudioOutlined style={{ fontSize: 24, color: '#13c2c2' }} />,
-    wav: <FileAudioOutlined style={{ fontSize: 24, color: '#13c2c2' }} />,
+    mp4: <VideoCameraOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
+    avi: <VideoCameraOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
+    mov: <VideoCameraOutlined style={{ fontSize: 24, color: '#eb2f96' }} />,
+    mp3: <AudioOutlined style={{ fontSize: 24, color: '#13c2c2' }} />,
+    wav: <AudioOutlined style={{ fontSize: 24, color: '#13c2c2' }} />,
   }
   
   return iconMap[ext || ''] || <FileOutlined style={{ fontSize: 24, color: '#8c8c8c' }} />
