@@ -69,6 +69,18 @@ export const FileProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loadDrives = async () => {
     try {
       console.log('FileContext: Loading drives...')
+      
+      if (typeof window.electronAPI === 'undefined') {
+        console.log('FileContext: Running in browser mode, using mock drives')
+        const mockDrives = [
+          { name: 'C:', label: 'Local Disk', size: 213204156416, freeSpace: 776646656 },
+          { name: 'D:', label: 'Data', size: 649884270592, freeSpace: 157187895296 },
+          { name: 'E:', label: 'Backup', size: 829780828160, freeSpace: 194425548800 },
+        ]
+        setDrives(mockDrives)
+        return
+      }
+      
       const drivesData = await window.electronAPI.getDrives()
       console.log('FileContext: Drives data received:', drivesData)
       setDrives(drivesData)
@@ -81,18 +93,10 @@ export const FileProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loadInitialPath = async () => {
     try {
       console.log('FileContext: Loading initial path, drives:', drives)
-      let defaultPath = ''
       
-      if (process.platform === 'win32' && drives.length > 0) {
-        defaultPath = drives[0].name
-      } else if (process.platform === 'darwin') {
-        defaultPath = process.env.HOME || '/Users'
-      } else {
-        defaultPath = process.env.HOME || '/home'
-      }
-      
-      console.log('FileContext: Default path:', defaultPath)
-      if (defaultPath) {
+      if (drives.length > 0) {
+        const defaultPath = drives[0].name
+        console.log('FileContext: Default path:', defaultPath)
         await navigateTo(defaultPath)
       }
     } catch (err) {
@@ -105,6 +109,44 @@ export const FileProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true)
     setError(null)
     try {
+      if (typeof window.electronAPI === 'undefined') {
+        console.log('FileContext: Running in browser mode, using mock files for:', path)
+        
+        const driveFiles: Record<string, FileItem[]> = {
+          'C:': [
+            { name: 'Documents', path: 'C:\\Documents', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Downloads', path: 'C:\\Downloads', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Pictures', path: 'C:\\Pictures', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Music', path: 'C:\\Music', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Videos', path: 'C:\\Videos', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'readme.txt', path: 'C:\\readme.txt', isDirectory: false, size: 1024, modified: new Date() },
+            { name: 'image.png', path: 'C:\\image.png', isDirectory: false, size: 2048, modified: new Date() },
+            { name: 'document.pdf', path: 'C:\\document.pdf', isDirectory: false, size: 4096, modified: new Date() },
+          ],
+          'D:': [
+            { name: 'Projects', path: 'D:\\Projects', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Work', path: 'D:\\Work', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Data', path: 'D:\\Data', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'report.docx', path: 'D:\\report.docx', isDirectory: false, size: 5120, modified: new Date() },
+            { name: 'presentation.pptx', path: 'D:\\presentation.pptx', isDirectory: false, size: 10240, modified: new Date() },
+          ],
+          'E:': [
+            { name: 'Backup', path: 'E:\\Backup', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Archives', path: 'E:\\Archives', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'Software', path: 'E:\\Software', isDirectory: true, size: 0, modified: new Date() },
+            { name: 'setup.exe', path: 'E:\\setup.exe', isDirectory: false, size: 8192, modified: new Date() },
+            { name: 'readme.md', path: 'E:\\readme.md', isDirectory: false, size: 2048, modified: new Date() },
+          ],
+        }
+        
+        const mockFiles = driveFiles[path] || []
+        setFiles(mockFiles)
+        setCurrentPath(path)
+        setSelectedFiles([])
+        setLoading(false)
+        return
+      }
+      
       const filesData = await window.electronAPI.readDirectory(path)
       setFiles(filesData)
       setCurrentPath(path)
