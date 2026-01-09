@@ -87,6 +87,7 @@ const FileView: React.FC = () => {
   
   const [searchTerm, setSearchTerm] = useState('')
   const [filteredFiles, setFilteredFiles] = useState(files)
+  const [isSearching, setIsSearching] = useState(false)
   const [previewVisible, setPreviewVisible] = useState(false)
   const [previewFile, setPreviewFile] = useState<any>(null)
   const [propertiesVisible, setPropertiesVisible] = useState(false)
@@ -100,11 +101,13 @@ const FileView: React.FC = () => {
   const filterFiles = () => {
     if (!searchTerm) {
       setFilteredFiles(files)
+      setIsSearching(false)
     } else {
       const filtered = files.filter(file =>
         file.name.toLowerCase().includes(searchTerm.toLowerCase())
       )
       setFilteredFiles(filtered)
+      setIsSearching(true)
     }
   }
 
@@ -146,10 +149,24 @@ const FileView: React.FC = () => {
   const handleSearch = async (value: string) => {
     setSearchTerm(value)
     if (value.trim()) {
-      const results = await searchFiles(value)
-      setFilteredFiles(results)
+      setIsSearching(true)
+      try {
+        const results = await searchFiles(value, 3)
+        setFilteredFiles(results)
+        if (results.length > 0) {
+          message.success(`Found ${results.length} result(s)`)
+        } else {
+          message.info('No results found')
+        }
+      } catch (error) {
+        message.error('Search failed')
+        setFilteredFiles([])
+      } finally {
+        setIsSearching(false)
+      }
     } else {
       setFilteredFiles(files)
+      setIsSearching(false)
     }
   }
 
@@ -185,6 +202,15 @@ const FileView: React.FC = () => {
       ),
     },
     {
+      title: 'Path',
+      dataIndex: 'path',
+      key: 'path',
+      ellipsis: true,
+      render: (path: string) => (
+        <span style={{ fontSize: 12, color: '#999' }}>{path}</span>
+      ),
+    },
+    {
       title: 'Size',
       dataIndex: 'size',
       key: 'size',
@@ -206,7 +232,7 @@ const FileView: React.FC = () => {
     selectedRowKeys,
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys)
-      const selected = files.filter(f => newSelectedRowKeys.includes(f.path))
+      const selected = filteredFiles.filter(f => newSelectedRowKeys.includes(f.path))
       selectMultipleFiles(selected)
     },
   }
@@ -221,12 +247,20 @@ const FileView: React.FC = () => {
           size="large"
           onSearch={handleSearch}
           onChange={e => setSearchTerm(e.target.value)}
+          loading={isSearching}
         />
+        {isSearching && (
+          <span style={{ marginLeft: 12, color: '#999', fontSize: 12 }}>
+            Searching...
+          </span>
+        )}
       </div>
 
-      <Spin spinning={loading}>
+      <Spin spinning={loading || isSearching}>
         {filteredFiles.length === 0 ? (
-          <Empty description="No files found" />
+          <Empty 
+            description={searchTerm ? 'No search results found' : 'No files found'} 
+          />
         ) : viewMode === 'list' ? (
           <Table
             columns={columns}
@@ -263,6 +297,11 @@ const FileView: React.FC = () => {
                     <div className="file-name" title={file.name}>
                       {file.name}
                     </div>
+                    {isSearching && (
+                      <div className="file-path" title={file.path}>
+                        {file.path}
+                      </div>
+                    )}
                     <div className="file-size">{formatFileSize(file.size)}</div>
                   </div>
                 </Card>

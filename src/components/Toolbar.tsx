@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Space, Button, Input, Breadcrumb, Dropdown, message } from 'antd'
+import { Space, Button, Input, Dropdown, message } from 'antd'
 import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
@@ -22,7 +22,7 @@ import './Toolbar.css'
 const { Search } = Input
 
 const Toolbar: React.FC = () => {
-  const { navigateUp, refresh, createDirectory, createFile, deleteSelected, clipboard, pasteFromClipboard, viewMode, setViewMode, selectedFiles } = useFiles()
+  const { navigateUp, refresh, createDirectory, createFile, deleteSelected, clipboard, pasteFromClipboard, viewMode, setViewMode, selectedFiles, searchFiles } = useFiles()
   const { darkMode, toggleTheme } = useTheme()
   const [searchVisible, setSearchVisible] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
@@ -62,7 +62,16 @@ const Toolbar: React.FC = () => {
 
   const handleSearch = async (value: string) => {
     if (value.trim()) {
-      message.info('Search functionality is available in the file view')
+      try {
+        const results = await searchFiles(value)
+        if (results.length > 0) {
+          message.success(`Found ${results.length} result(s)`)
+        } else {
+          message.info('No results found')
+        }
+      } catch (error) {
+        message.error('Search failed')
+      }
     }
   }
 

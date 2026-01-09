@@ -52,29 +52,37 @@ ipcMain.handle('get-drives', async () => {
     const { exec } = require('child_process')
     
     return new Promise((resolve) => {
-      exec('wmic logicaldisk get name,volumename,size,freespace', (error, stdout) => {
+      exec('powershell -Command "Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free | ConvertTo-Json"', (error, stdout) => {
         if (error) {
-          resolve([{ name: 'C:', label: 'Local Disk' }])
+          console.error('Error getting drives:', error)
+          resolve([{ name: 'C:', label: 'Local Disk', size: 0, freeSpace: 0 }])
           return
         }
         
-        const lines = stdout.split('\n').slice(1)
-        lines.forEach(line => {
-          const parts = line.trim().split(/\s+/)
-          if (parts.length >= 1 && parts[0]) {
-            drives.push({
-              name: parts[0],
-              label: parts[1] || 'Local Disk',
-              size: parts[2] ? parseInt(parts[2]) : 0,
-              freeSpace: parts[3] ? parseInt(parts[3]) : 0,
-            })
-          }
-        })
+        try {
+          const drivesData = JSON.parse(stdout)
+          drivesData.forEach(drive => {
+            if (drive.Name && drive.Name.match(/^[A-Z]$/)) {
+              drives.push({
+                name: drive.Name + ':',
+                label: 'Local Disk',
+                size: drive.Used || 0,
+                freeSpace: drive.Free || 0,
+              })
+            }
+          })
+        } catch (parseError) {
+          console.error('Error parsing drives data:', parseError)
+          resolve([{ name: 'C:', label: 'Local Disk', size: 0, freeSpace: 0 }])
+        }
+        
         resolve(drives)
       })
     })
+  } else if (process.platform === 'darwin') {
+    return [{ name: '/', label: 'Macintosh HD', size: 0, freeSpace: 0 }]
   } else {
-    return [{ name: '/', label: 'Root' }]
+    return [{ name: '/', label: 'Root', size: 0, freeSpace: 0 }]
   }
 })
 
@@ -285,10 +293,13 @@ ipcMain.handle('save-dialog', async (event, defaultName) => {
   return result.filePath
 })
 
-ipcMain.handle('search-files', async (event, dirPath, searchTerm) => {
+ipcMain.handle('search-files', async (event, dirPath, searchTerm, maxDepth = 3) => {
   const results = []
+  const searchedPaths = new Set()
   
-  async function searchDirectory(currentPath) {
+  async function searchDirectory(currentPath, depth = 0) {
+    if (depth > maxDepth) return
+    
     try {
       const files = await fs.readdir(currentPath, { withFileTypes: true })
       
@@ -296,18 +307,23 @@ ipcMain.handle('search-files', async (event, dirPath, searchTerm) => {
         const fullPath = path.join(currentPath, file.name)
         
         if (file.name.toLowerCase().includes(searchTerm.toLowerCase())) {
-          const stats = await fs.stat(fullPath)
-          results.push({
-            name: file.name,
-            path: fullPath,
-            isDirectory: file.isDirectory(),
-            size: stats.size,
-            modified: stats.mtime,
-          })
+          try {
+            const stats = await fs.stat(fullPath)
+            results.push({
+              name: file.name,
+              path: fullPath,
+              isDirectory: file.isDirectory(),
+              size: stats.size,
+              modified: stats.mtime,
+            })
+          } catch (error) {
+            console.error(`Error getting stats for ${fullPath}:`, error)
+          }
         }
         
-        if (file.isDirectory()) {
-          await searchDirectory(fullPath)
+        if (file.isDirectory() && !searchedPaths.has(fullPath)) {
+          searchedPaths.add(fullPath)
+          await searchDirectory(fullPath, depth + 1)
         }
       }
     } catch (error) {

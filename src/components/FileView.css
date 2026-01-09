@@ -76,6 +76,21 @@
   width: 100%;
 }
 
+.file-path {
+  font-size: 10px;
+  color: #999;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.dark .file-path {
+  color: #bfbfbf;
+}
+
 .file-size {
   font-size: 11px;
   color: #999;

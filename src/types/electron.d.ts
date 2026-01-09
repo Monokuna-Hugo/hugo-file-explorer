@@ -15,7 +15,7 @@ export interface ElectronAPI {
   selectDirectory: () => Promise<string | null>
   selectFile: () => Promise<string[]>
   saveDialog: (defaultName: string) => Promise<string | null>
-  searchFiles: (dirPath: string, searchTerm: string) => Promise<FileItem[]>
+  searchFiles: (dirPath: string, searchTerm: string, maxDepth?: number) => Promise<FileItem[]>
 }
 
 export interface DriveInfo {

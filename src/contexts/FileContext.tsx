@@ -39,7 +39,7 @@ interface FileContextType {
   cutToClipboard: (items: FileItem[]) => void
   pasteFromClipboard: () => Promise<void>
   setViewMode: (mode: 'list' | 'grid') => void
-  searchFiles: (searchTerm: string) => Promise<FileItem[]>
+  searchFiles: (searchTerm: string, maxDepth?: number) => Promise<FileItem[]>
 }
 
 const FileContext = createContext<FileContextType | undefined>(undefined)
@@ -55,30 +55,48 @@ export const FileProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [clipboard, setClipboard] = useState<{ items: FileItem[]; operation: 'copy' | 'move' } | null>(null)
 
   useEffect(() => {
-    loadDrives()
-    if (!currentPath) {
-      loadInitialPath()
+    const initializeApp = async () => {
+      console.log('FileContext: Initializing app...')
+      await loadDrives()
+      console.log('FileContext: Drives loaded, currentPath:', currentPath)
+      if (!currentPath) {
+        await loadInitialPath()
+      }
     }
+    initializeApp()
   }, [])
 
   const loadDrives = async () => {
     try {
+      console.log('FileContext: Loading drives...')
       const drivesData = await window.electronAPI.getDrives()
+      console.log('FileContext: Drives data received:', drivesData)
       setDrives(drivesData)
     } catch (err) {
+      console.error('FileContext: Failed to load drives:', err)
       setError('Failed to load drives')
     }
   }
 
   const loadInitialPath = async () => {
     try {
-      const path = await window.electronAPI.selectDirectory()
-      if (path) {
-        await navigateTo(path)
-      } else if (drives.length > 0) {
-        await navigateTo(drives[0].name)
+      console.log('FileContext: Loading initial path, drives:', drives)
+      let defaultPath = ''
+      
+      if (process.platform === 'win32' && drives.length > 0) {
+        defaultPath = drives[0].name
+      } else if (process.platform === 'darwin') {
+        defaultPath = process.env.HOME || '/Users'
+      } else {
+        defaultPath = process.env.HOME || '/home'
+      }
+      
+      console.log('FileContext: Default path:', defaultPath)
+      if (defaultPath) {
+        await navigateTo(defaultPath)
       }
     } catch (err) {
+      console.error('FileContext: Failed to load initial path:', err)
       setError('Failed to load initial path')
     }
   }
@@ -187,9 +205,9 @@ export const FileProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  const searchFiles = async (searchTerm: string): Promise<FileItem[]> => {
+  const searchFiles = async (searchTerm: string, maxDepth: number = 3): Promise<FileItem[]> => {
     try {
-      const results = await window.electronAPI.searchFiles(currentPath, searchTerm)
+      const results = await window.electronAPI.searchFiles(currentPath, searchTerm, maxDepth)
       return results
     } catch (err: any) {
       setError(err.message || 'Failed to search files')

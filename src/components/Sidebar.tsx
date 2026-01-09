@@ -22,17 +22,20 @@ const Sidebar: React.FC = () => {
   const [searchValue, setSearchValue] = useState('')
 
   useEffect(() => {
+    console.log('Sidebar: drives changed:', drives)
     loadDrives()
   }, [drives])
 
-  const loadDrives = async () => {
+  const loadDrives =  () => {
     setLoading(true)
     try {
+      console.log('Sidebar: Loading drives:', drives)
       const data: DataNode[] = drives.map(drive => ({
         title: `${drive.name} (${drive.label})`,
         key: drive.name,
         isLeaf: false,
       }))
+      console.log('Sidebar: Tree data:', data)
       setTreeData(data)
     } catch (error) {
       console.error('Failed to load drives:', error)

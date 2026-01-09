@@ -17,5 +17,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
   selectDirectory: () => ipcRenderer.invoke('select-directory'),
   selectFile: () => ipcRenderer.invoke('select-file'),
   saveDialog: (defaultName) => ipcRenderer.invoke('save-dialog', defaultName),
-  searchFiles: (dirPath, searchTerm) => ipcRenderer.invoke('search-files', dirPath, searchTerm),
+  searchFiles: (dirPath, searchTerm, maxDepth) => ipcRenderer.invoke('search-files', dirPath, searchTerm, maxDepth),
 })
