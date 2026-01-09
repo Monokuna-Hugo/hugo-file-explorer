@@ -1,0 +1,31 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dark .sidebar-header {
+  border-bottom-color: #303030;
+}
+
+.sidebar .ant-tree {
+  padding: 8px;
+}
+
+.sidebar .ant-tree-node-content-wrapper {
+  border-radius: 4px;
+}
+
+.sidebar .ant-tree-node-selected {
+  background-color: #e6f7ff !important;
+}
+
+.dark .sidebar .ant-tree-node-selected {
+  background-color: #112845 !important;
+}

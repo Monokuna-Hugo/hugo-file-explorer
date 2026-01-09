@@ -1,0 +1,24 @@
+.properties-header {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+
+.file-properties-modal .ant-modal-body {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.properties-content {
+  padding: 16px 0;
+}
+
+.path-text {
+  word-break: break-all;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 12px;
+}
+
+.properties-actions {
+  padding: 16px 0;
+}

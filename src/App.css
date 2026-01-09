@@ -1,0 +1,44 @@
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  height: 64px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dark .app-header {
+  background: #141414;
+  border-bottom-color: #303030;
+}
+
+.app-sidebar {
+  background: #fafafa;
+  border-right: 1px solid #f0f0f0;
+}
+
+.dark .app-sidebar {
+  background: #1f1f1f;
+  border-right-color: #303030;
+}
+
+.app-footer {
+  height: 32px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  background: #fafafa;
+  border-top: 1px solid #f0f0f0;
+}
+
+.dark .app-footer {
+  background: #1f1f1f;
+  border-top-color: #303030;
+}
